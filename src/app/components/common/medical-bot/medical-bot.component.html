@@ -1,0 +1,97 @@
+<div class="chatbot-widget">
+  <!-- Floating toggle button -->
+  <div class="chatbot-button" (click)="toggleChat()">
+    <div class="robot-avatar">
+      <img src="/assets/img/cartoon_robot.jpg" alt="Robot" class="robot-icon">
+    </div>
+    <div class="chatbot-pulse" *ngIf="!isOpen"></div>
+    <div class="chat-label" *ngIf="!isOpen">Ask AI</div>
+  </div>
+
+  <!-- Chat window -->
+  <div class="chatbot-window" [class.active]="isOpen">
+    <div class="chatbot-header">
+      <div class="chatbot-header-content">
+        <div class="robot-avatar-small">
+          <img src="/assets/img/cartoon_robot.jpg" alt="Robot" class="robot-icon-small">
+        </div>
+        <div class="chatbot-info">
+          <h3 class="chatbot-name">Medical AI Assistant</h3>
+          <p class="chatbot-status">Powered by Claude AI</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="clear-btn" title="Clear history" (click)="clearHistory()">🗑️</button>
+        <button class="chatbot-close" (click)="toggleChat()">×</button>
+      </div>
+    </div>
+
+    <div class="chatbot-messages" #chatMessages>
+      <!-- Welcome message -->
+      <div class="message bot-message">
+        <div class="message-avatar">
+          <img src="/assets/img/cartoon_robot.jpg" alt="Robot" class="message-icon">
+        </div>
+        <div class="message-content">
+          <p>👋 Hi! I'm your Medical AI Assistant powered by Claude. Please share more detail — your symptoms, when they started, severity, age, and any relevant medical history — and I can give more tailored general information.</p>
+          <ul class="welcome-list">
+            <li>🔍 Symptom information</li>
+            <li>💊 Medication questions</li>
+            <li>🏥 When to see a doctor</li>
+            <li>🖼️ Analyzing medical images</li>
+          </ul>
+          <p class="disclaimer-small">This is general information only, not a medical diagnosis. For emergencies, call your local emergency number. See a qualified clinician for personal advice.</p>
+        </div>
+      </div>
+
+      <!-- Dynamic messages -->
+      <ng-container *ngFor="let msg of messages">
+        <!-- User message -->
+        <div class="message user-message" *ngIf="msg.from === 'user'">
+          <div class="message-content user-bubble">
+            <p *ngIf="msg.text">{{ msg.text }}</p>
+            <img *ngIf="msg.imageUrl" [src]="msg.imageUrl" alt="Uploaded image" class="uploaded-img" />
+          </div>
+        </div>
+
+        <!-- Bot message -->
+        <div class="message bot-message" *ngIf="msg.from === 'bot'">
+          <div class="message-avatar">
+            <img src="/assets/img/cartoon_robot.jpg" alt="Robot" class="message-icon">
+          </div>
+          <div class="message-content">
+            <p class="bot-typing" *ngIf="msg.loading">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </p>
+            <ng-container *ngIf="!msg.loading">
+              <p *ngFor="let paragraph of msg.text.split('\n\n')">{{ paragraph }}</p>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="chatbot-input-area">
+      <div class="chatbot-attachment" *ngIf="pendingImageData">
+        <div class="attachment-chip">
+          <img [src]="pendingImageData" class="attachment-thumb" alt="attachment" />
+          <span class="attachment-name">{{ pendingImageName }}</span>
+          <button type="button" class="attachment-remove" (click)="removeAttachment()">×</button>
+        </div>
+      </div>
+      <div class="chatbot-input-row">
+        <label class="chatbot-upload-button" for="chatbotImageInput" title="Attach image">
+          <span><img src="/assets/img/attach-file.png" alt="Upload" class="upload-icon"></span>
+        </label>
+        <input type="file" id="chatbotImageInput" #imageInput accept="image/*" style="display: none;"
+               (change)="onImageSelected($event)" />
+        <input type="text" placeholder="Ask about symptoms, medications..." class="chatbot-input"
+               [(ngModel)]="userInput" (keydown.enter)="send()" />
+        <button class="chatbot-send" (click)="send()" [disabled]="isLoading">
+          <span *ngIf="!isLoading">→</span>
+          <span *ngIf="isLoading" class="mini-spinner"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

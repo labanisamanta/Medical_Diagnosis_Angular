@@ -1,0 +1,216 @@
+<div class="home-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="header-content">
+        <div class="logo-section">
+          <div class="logo-icon">
+            <img src="/assets/img/healthcare.png" alt="Logo" class="logo-image">
+          </div>
+          <div class="logo-text">
+            <div class="logo-main">MEDICAL AI</div>
+            <div class="logo-tagline">PRECISE TESTING • HEALTHIER LIVING</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="contact-info">
+            <span>📞</span>
+            <span>022-6170-0000</span>
+          </div>
+          <ng-container *ngIf="!isLoggedIn; else loggedInTemplate">
+            <button class="sign-in-btn" [routerLink]="['/login']">Login / Signup</button>
+          </ng-container>
+          <ng-template #loggedInTemplate>
+            <div class="user-menu">
+              <span class="user-name">👤 {{ username }}</span>
+              <button class="sign-out-btn" (click)="logout()">Logout</button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+    <nav class="navbar">
+      <div class="nav-content">
+        <ul class="nav-links">
+          <li><a href="#" class="active">Home</a></li>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Tests & Packages</a></li>
+          <li><a [routerLink]="['/ai-disease-diagnosis']">AI Diagnosis</a></li>
+          <li><a href="#">Health Library</a></li>
+          <li><a href="#">Blogs</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Hero + Book Test -->
+    <div class="hero-section">
+      <div class="promo-banner">
+        <div class="banner-content">
+          <div class="banner-badge">🤖 AI-Powered Healthcare</div>
+          <h1 class="banner-headline">Care Starts Early!</h1>
+          <p class="banner-sub">Get AI-powered diagnosis and book medical tests from the comfort of your home.</p>
+          <div class="banner-actions">
+            <button class="btn-primary" (click)="goToDiagnosis()">🔬 AI Diagnosis →</button>
+            <button class="btn-secondary">🏠 Home Visit</button>
+          </div>
+          <div class="banner-image-area">
+            <img src="/assets/img/lady_doc.png" alt="Healthcare Professional" class="banner-image">
+          </div>
+        </div>
+      </div>
+
+      <div class="book-test-panel">
+        <h2 class="panel-title">BOOK A TEST NOW!</h2>
+        <div class="search-section">
+          <label class="search-label">Search tests or packages:</label>
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search for Tests, Health Check-ups..." class="search-input" />
+          </div>
+        </div>
+        <div class="separator">Or</div>
+        <div class="action-buttons">
+          <button class="action-btn">📦 Choose a Health Check-up Package →</button>
+          <button class="action-btn" (click)="goToDiagnosis()">🤖 Get AI Diagnosis by Symptoms →</button>
+        </div>
+        <div class="quick-access">
+          <div class="quick-card">
+            <div class="quick-icon">📍</div>
+            <div class="quick-text">Find Nearest Centre</div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon">📄</div>
+            <div class="quick-text">Upload Prescription</div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon">📊</div>
+            <div class="quick-text">Download Report</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card" *ngFor="let s of stats" [style.border-top-color]="s.color">
+        <div class="stat-icon">{{ s.icon }}</div>
+        <div class="stat-value" [style.color]="s.color">{{ s.value }}</div>
+        <div class="stat-label">{{ s.label }}</div>
+      </div>
+    </div>
+
+    <!-- AI Health Tip of the Day -->
+    <div class="ai-tip-section">
+      <div class="ai-tip-header">
+        <div class="ai-tip-title">
+          <span class="ai-badge">✨ AI</span>
+          <h3>Daily Health Tip</h3>
+        </div>
+        <button class="refresh-btn" (click)="loadDailyTip()" [disabled]="loadingTip">
+          {{ loadingTip ? '⏳ Loading...' : '🔄 Refresh' }}
+        </button>
+      </div>
+      <div class="ai-tip-body">
+        <div *ngIf="loadingTip" class="tip-loading">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <p *ngIf="!loadingTip && aiTip">{{ aiTip }}</p>
+      </div>
+    </div>
+
+    <!-- Quick Symptom Checker + BMI Calculator -->
+    <div class="tools-row">
+
+      <!-- Quick Symptom Checker -->
+      <div class="tool-card">
+        <div class="tool-header">
+          <span class="tool-icon">🔎</span>
+          <div>
+            <h3>Quick Symptom Check</h3>
+            <p>Describe one symptom for instant AI guidance</p>
+          </div>
+        </div>
+        <div class="tool-input-row">
+          <input type="text" class="tool-input" placeholder="e.g. headache, fever, sore throat..."
+            [(ngModel)]="quickSymptom" (keydown.enter)="quickSymptomCheck()" />
+          <button class="tool-btn" (click)="quickSymptomCheck()" [disabled]="loadingQuick">
+            {{ loadingQuick ? '⏳' : '→' }}
+          </button>
+        </div>
+        <div class="quick-result" *ngIf="quickResult">
+          <p>{{ quickResult }}</p>
+          <button class="full-diag-btn" (click)="goToDiagnosis()">Full AI Diagnosis →</button>
+        </div>
+        <div *ngIf="loadingQuick" class="loading-dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+
+      <!-- BMI Calculator -->
+      <div class="tool-card">
+        <div class="tool-header">
+          <span class="tool-icon">⚖️</span>
+          <div>
+            <h3>BMI Calculator</h3>
+            <p>Check your Body Mass Index instantly</p>
+          </div>
+        </div>
+        <div class="bmi-inputs">
+          <div class="bmi-field">
+            <label>Weight (kg)</label>
+            <input type="number" placeholder="e.g. 70" [(ngModel)]="bmiWeight" class="tool-input" />
+          </div>
+          <div class="bmi-field">
+            <label>Height (cm)</label>
+            <input type="number" placeholder="e.g. 175" [(ngModel)]="bmiHeight" class="tool-input" />
+          </div>
+        </div>
+        <button class="tool-btn-full" (click)="calculateBMI()">Calculate BMI</button>
+        <div class="bmi-result" *ngIf="bmiResult">
+          <div class="bmi-score" [style.color]="bmiColor">{{ bmiResult }}</div>
+          <div class="bmi-category" [style.color]="bmiColor">{{ bmiCategory }}</div>
+          <div class="bmi-bar-bg">
+            <div class="bmi-bar-fill" [style.width.%]="bmiBarWidth" [style.background]="bmiColor"></div>
+          </div>
+          <p class="bmi-scale-label">BMI Scale: 18.5 (Normal) | 25 (Overweight) | 30+ (Obese)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Tips -->
+    <div class="health-tips-section">
+      <div class="section-heading">
+        <h2>Health Tips</h2>
+        <p>Evidence-based advice for a healthier life</p>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card" *ngFor="let tip of healthTips" [style.border-left-color]="tip.color">
+          <div class="tip-icon" [style.background]="tip.color + '18'">{{ tip.icon }}</div>
+          <div class="tip-content">
+            <h4 [style.color]="tip.color">{{ tip.title }}</h4>
+            <p>{{ tip.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Banner -->
+    <div class="cta-banner">
+      <div class="cta-content">
+        <h2>Get an AI-Powered Diagnosis Now</h2>
+        <p>Describe your symptoms and receive a preliminary differential diagnosis powered by advanced AI in seconds.</p>
+        <button class="cta-btn" (click)="goToDiagnosis()">🔬 Start AI Diagnosis →</button>
+      </div>
+      <div class="cta-image">
+        <img src="/assets/img/cartoon_robot.jpg" alt="AI Robot" class="cta-robot">
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Medical Bot -->
+  <app-medical-bot></app-medical-bot>
+</div>

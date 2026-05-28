@@ -1,0 +1,231 @@
+<div class="registration-page-background">
+  <div class="registration-card-container">
+    <div class="registration-card-inner">
+      <div class="registration-illustration-section">
+        <img src="/assets/img/reg.png" alt="Registration Illustration" class="illustration-image" />
+      </div>
+
+      <div class="registration-form-section">
+        <div class="logo-section">
+          <div class="logo-icon"><img src="/assets/img/healthcare.png" alt="Logo" class="logo-image"></div>
+          <div class="logo-text">Medical Diagnosis</div>
+        </div>
+
+        <h1 class="welcome-title">CREATE ACCOUNT</h1>
+        <p class="welcome-subtitle">Register Here</p>
+
+        <form class="registration-form">
+
+          <!-- Name -->
+          <div class="form-group">
+            <label for="name">Full Name <span class="required-star">*</span></label>
+            <input type="text" id="name" placeholder="Enter your full name"
+              class="form-input" name="name" [(ngModel)]="name" />
+          </div>
+
+          <!-- Role -->
+          <div class="form-group">
+            <label for="role">Register As <span class="required-star">*</span></label>
+            <div class="select-wrapper">
+              <svg class="select-arrow-icon" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <select id="role" name="role" class="form-input select-input" [(ngModel)]="role">
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email <span class="optional-label">(required if no phone)</span></label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="email" id="email" placeholder="Enter your email"
+                class="form-input" name="email" [(ngModel)]="email" style="flex: 1;" />
+              <button type="button" class="validate-button" *ngIf="isEmailValid() && !emailValidated"
+                (click)="validateEmailOtp()" [disabled]="otpLoading">
+                Validate
+              </button>
+              <span class="validated-badge" *ngIf="emailValidated">✓ Verified</span>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="form-group">
+            <label for="phone">Phone Number <span class="optional-label">(required if no email)</span></label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="tel" id="phone" placeholder="+919876543210 or 9876543210"
+                class="form-input" name="phone" [(ngModel)]="phone" style="flex: 1;" />
+              <button type="button" class="validate-button" *ngIf="isPhoneValid() && !phoneValidated"
+                (click)="validatePhoneOtp()" [disabled]="otpLoading">
+                Validate
+              </button>
+              <span class="validated-badge" *ngIf="phoneValidated">✓ Verified</span>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="password">Password <span class="required-star">*</span></label>
+            <div class="password-input-wrapper">
+              <input [type]="showPassword ? 'text' : 'password'" id="password"
+                placeholder="Min. 8 characters" class="form-input password-input"
+                name="password" [(ngModel)]="password" />
+              <button type="button" class="password-toggle" (click)="togglePassword()" tabindex="-1">
+                <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M17.94 17.94C16.23 19.24 14.15 19.96 12 20C5 20 1 12 1 12C2.24 9.68 3.97 7.66 6.06 6.06M9.9 4.24C10.59 4.08 11.29 4 12 4C19 4 23 12 23 12C22.39 13.14 21.67 14.2 20.84 15.19M14.12 14.12C13.57 14.68 12.81 15.01 12 15C10.34 15 9 13.66 9 12C9 11.19 9.32 10.43 9.88 9.88M1 1L23 23"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="signup-button" (click)="onSignUpClick($event)"
+            [disabled]="!emailValidated && !phoneValidated">
+            {{ !emailValidated && !phoneValidated ? 'Validate Email or Phone' : 'SIGN UP' }}
+          </button>
+
+          <p class="login-link-text">
+            Already have an account? <a href="login">Log In</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- Email OTP Modal                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="currentStep === 'emailOtp'" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">×</button>
+
+      <div class="modal-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="24" fill="#3B82F6"/>
+          <path d="M12 16h24v16H12z" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/>
+          <path d="M12 16l12 10 12-10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="modal-title">Verify Email</h2>
+      <p class="modal-message">
+        We sent a 6-digit OTP to <strong>{{ email }}</strong>. Enter it below to verify.
+      </p>
+
+      <div class="form-group" style="margin: 16px 0;">
+        <input type="text" maxlength="6" placeholder="Enter 6-digit OTP"
+          class="form-input" style="text-align:center; font-size:1.4rem; letter-spacing:0.4rem;"
+          [(ngModel)]="emailOtp" name="emailOtp" />
+      </div>
+
+      <div class="modal-buttons">
+        <button class="modal-button cancel-button" (click)="closeModal()">Cancel</button>
+        <button class="modal-button confirm-button" (click)="verifyEmailOtp()" [disabled]="otpLoading">
+          {{ otpLoading ? 'Verifying...' : 'Verify OTP' }}
+        </button>
+      </div>
+
+      <p style="text-align:center; margin-top:12px; font-size:0.85rem; color:#6b7280;">
+        Didn't receive the OTP?
+        <button type="button" (click)="resendOtp()" [disabled]="resendCooldown > 0"
+          style="background:none; border:none; cursor:pointer; color:#3B82F6; font-weight:600;"
+          [style.color]="resendCooldown > 0 ? '#9ca3af' : '#3B82F6'">
+          {{ resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend OTP' }}
+        </button>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- Phone OTP Modal                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="currentStep === 'phoneOtp'" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">×</button>
+
+      <div class="modal-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="24" fill="#10B981"/>
+          <path d="M18 12h12a2 2 0 012 2v20a2 2 0 01-2 2H18a2 2 0 01-2-2V14a2 2 0 012-2z"
+            stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="24" cy="32" r="1.5" fill="white"/>
+        </svg>
+      </div>
+
+      <h2 class="modal-title">Verify Phone Number</h2>
+      <p class="modal-message">
+        We sent a 6-digit OTP to <strong>{{ phone }}</strong>. Enter it below to verify.
+      </p>
+
+      <div class="form-group" style="margin: 16px 0;">
+        <input type="text" maxlength="6" placeholder="Enter 6-digit OTP"
+          class="form-input" style="text-align:center; font-size:1.4rem; letter-spacing:0.4rem;"
+          [(ngModel)]="phoneOtp" name="phoneOtp" />
+      </div>
+
+      <div class="modal-buttons">
+        <button class="modal-button cancel-button" (click)="closeModal()">Cancel</button>
+        <button class="modal-button confirm-button" (click)="verifyPhoneOtp()" [disabled]="otpLoading">
+          {{ otpLoading ? 'Verifying...' : 'Verify OTP' }}
+        </button>
+      </div>
+
+      <p style="text-align:center; margin-top:12px; font-size:0.85rem; color:#6b7280;">
+        Didn't receive the OTP?
+        <button type="button" (click)="resendOtp()" [disabled]="resendCooldown > 0"
+          style="background:none; border:none; cursor:pointer; font-weight:600;"
+          [style.color]="resendCooldown > 0 ? '#9ca3af' : '#10B981'">
+          {{ resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend OTP' }}
+        </button>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- Final Confirmation Modal                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="currentStep === 'confirm'" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">×</button>
+
+      <div class="modal-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="24" fill="#10B981"/>
+          <path d="M14 24l7 7 13-14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h2 class="modal-title">Ready to Register!</h2>
+      <p class="modal-message">
+        <span *ngIf="emailValidated && phoneValidated">
+          Both email and phone verified. Click <strong>Confirm</strong> to complete registration as a
+          <strong>{{ role | titlecase }}</strong>.
+        </span>
+        <span *ngIf="emailValidated && !phoneValidated">
+          Email verified. Click <strong>Confirm</strong> to complete registration as a
+          <strong>{{ role | titlecase }}</strong>.
+        </span>
+        <span *ngIf="!emailValidated && phoneValidated">
+          Phone verified. Click <strong>Confirm</strong> to complete registration as a
+          <strong>{{ role | titlecase }}</strong>.
+        </span>
+      </p>
+
+      <div class="modal-buttons">
+        <button class="modal-button cancel-button" (click)="closeModal()">Cancel</button>
+        <button class="modal-button confirm-button" (click)="confirmRegistration()" [disabled]="otpLoading">
+          {{ otpLoading ? 'Registering...' : 'Confirm' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

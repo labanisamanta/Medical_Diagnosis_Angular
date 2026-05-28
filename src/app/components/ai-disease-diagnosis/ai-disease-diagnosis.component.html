@@ -1,0 +1,128 @@
+<section class="diagnosis-page">
+  <div class="diagnosis-card">
+
+    <!-- Header -->
+    <div class="diagnosis-header">
+      <div class="header-icon">🩺</div>
+      <div>
+        <h1>AI-Powered Medical Diagnosis</h1>
+        <p class="subtitle">Enter patient details and symptoms for an AI-assisted preliminary analysis.</p>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-banner" *ngIf="errorMsg">
+      <span>⚠️ {{ errorMsg }}</span>
+    </div>
+
+    <!-- FORM TAB -->
+    <div *ngIf="activeTab === 'form'">
+      <div class="section-label">Patient Information</div>
+      <div class="row">
+        <div class="field">
+          <label for="age">Age</label>
+          <input id="age" type="number" placeholder="e.g. 42" [(ngModel)]="age" />
+        </div>
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" [(ngModel)]="gender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Vitals <span class="optional-tag">Optional</span></div>
+      <div class="row three-col">
+        <div class="field">
+          <label>Blood Pressure</label>
+          <input type="text" placeholder="e.g. 120/80" [(ngModel)]="vitalsBP" />
+        </div>
+        <div class="field">
+          <label>Temperature (°F)</label>
+          <input type="number" placeholder="e.g. 99.1" [(ngModel)]="vitalsTemp" />
+        </div>
+        <div class="field">
+          <label>Pulse (bpm)</label>
+          <input type="number" placeholder="e.g. 72" [(ngModel)]="vitalsPulse" />
+        </div>
+      </div>
+
+      <div class="section-label">Clinical Details</div>
+      <div class="field">
+        <label for="symptoms">Symptoms <span class="required-star">*</span></label>
+        <textarea id="symptoms" rows="4"
+          placeholder="Describe key symptoms, onset, duration, severity (e.g., sharp chest pain for 2 days, worse on breathing, no fever)"
+          [(ngModel)]="symptoms"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="history">Medical History <span class="optional-tag">Optional</span></label>
+        <textarea id="history" rows="2"
+          placeholder="Existing conditions, current medications, allergies, recent surgeries..."
+          [(ngModel)]="history"></textarea>
+      </div>
+
+      <button class="analyze-btn" (click)="analyze()" [disabled]="isLoading">
+        <span *ngIf="!isLoading">🔬 Analyze with AI</span>
+        <span *ngIf="isLoading" class="loading-text">
+          <span class="spinner"></span> Analyzing...
+        </span>
+      </button>
+
+      <p class="disclaimer">
+        ⚠️ This AI output is for informational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider.
+      </p>
+    </div>
+
+    <!-- RESULT TAB -->
+    <div *ngIf="activeTab === 'result' && result" class="result-section">
+
+      <div class="result-summary">
+        <div class="summary-icon">🧠</div>
+        <p>{{ result.summary }}</p>
+      </div>
+
+      <div class="section-label">Differential Diagnosis</div>
+      <div class="conditions-list">
+        <div class="condition-card" *ngFor="let c of result.conditions; let i = index">
+          <div class="condition-rank">{{ i + 1 }}</div>
+          <div class="condition-info">
+            <div class="condition-top">
+              <span class="condition-name">{{ c.name }}</span>
+              <span class="prob-badge" [ngClass]="getProbabilityClass(c.probability)">{{ c.probability }}</span>
+              <span class="urgency-badge" [ngClass]="getUrgencyClass(c.urgency)">{{ c.urgency }}</span>
+            </div>
+            <p class="condition-desc">{{ c.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row two-col">
+        <div>
+          <div class="section-label">Recommendations</div>
+          <ul class="rec-list">
+            <li *ngFor="let r of result.recommendations">
+              <span class="rec-icon">✅</span> {{ r }}
+            </li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label red-flag-label">🚨 Red Flags</div>
+          <ul class="flag-list">
+            <li *ngFor="let f of result.redFlags">
+              <span class="flag-icon">⚠️</span> {{ f }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="disclaimer result-disclaimer">{{ result.disclaimer }}</p>
+
+      <button class="reset-btn" (click)="reset()">← New Analysis</button>
+    </div>
+
+  </div>
+</section>

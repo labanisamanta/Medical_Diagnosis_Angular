@@ -1,1 +1,55 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg-deep:      #080f1a;
+  --bg-surface:   #0d1829;
+  --bg-card:      #111f35;
+  --bg-card-alt:  #0f1c2e;
+  --border:       rgba(32, 178, 120, 0.18);
+  --border-subtle:rgba(255,255,255,0.07);
+
+  --accent:       #20b278;
+  --accent-glow:  rgba(32, 178, 120, 0.25);
+  --accent-soft:  rgba(32, 178, 120, 0.12);
+  --accent-dark:  #178a5e;
+
+  --teal:         #0ecfb3;
+  --amber:        #f5a623;
+  --rose:         #f05e6a;
+  --sky:          #38bdf8;
+
+  --text-primary: #eef2f8;
+  --text-secondary:#8fa3bc;
+  --text-muted:   #4d6380;
+
+  --radius-sm:    8px;
+  --radius-md:    14px;
+  --radius-lg:    20px;
+  --radius-xl:    28px;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  --shadow-card:  0 8px 32px rgba(0,0,0,0.45);
+  --shadow-glow:  0 0 28px rgba(32,178,120,0.2);
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+app-root { display: block; min-height: 100vh; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-surface); }
+::-webkit-scrollbar-thumb { background: var(--accent-dark); border-radius: 3px; }
+
+/* Selection */
+::selection { background: var(--accent-soft); color: var(--accent); }
